@@ -91,6 +91,8 @@ random:
     enforce damage: false
     # Whether skull attack, evoker fang, or shulker bullets are allowed.
     skull allowed: true
+    # Maximum health that can be assigned to a Sentinel NPC.
+    max health: 2000
     # How many calculation cycles before an NPC will give up on a good target.
     clever ticks: 10
     # Whether to ignore targets that are invisible.

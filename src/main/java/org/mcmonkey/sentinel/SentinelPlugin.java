@@ -492,19 +492,27 @@ public class SentinelPlugin extends JavaPlugin {
 
     private Sound resolveSound(String name) {
         if (name == null || name.isEmpty()) {
-            return Sound.ENTITY_VILLAGER_YES;
+            throw new IllegalArgumentException("empty sound name");
         }
-        String normalized = name.toLowerCase();
-        NamespacedKey key = normalized.contains(":")
-                ? NamespacedKey.fromString(normalized)
-                : NamespacedKey.minecraft(normalized.contains(".") ? normalized : normalized.replace('_', '.'));
+        NamespacedKey key = null;
+        if (name.indexOf(':') >= 0) {
+            key = NamespacedKey.fromString(name.toLowerCase());
+        }
+        else if (name.indexOf('.') >= 0) {
+            key = NamespacedKey.minecraft(name.toLowerCase());
+        }
         if (key != null) {
-            Sound sound = Registry.SOUNDS.get(key);
+            Sound sound = Registry.SOUND_EVENT.get(key);
             if (sound != null) {
                 return sound;
             }
         }
-        return Sound.ENTITY_VILLAGER_YES;
+        try {
+            return (Sound) Sound.class.getField(name).get(null);
+        }
+        catch (ReflectiveOperationException ex) {
+            throw new IllegalArgumentException("Unknown sound: " + name, ex);
+        }
     }
 
     /**

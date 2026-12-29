@@ -181,11 +181,20 @@ public class SentinelVersionCompat {
             if (mat.name().startsWith("LEGACY_") || !mat.isBlock()) {
                 continue;
             }
-            if (!mat.isOccluding() || !mat.isSolid() || mat.name().contains("GLASS") || mat.name().contains("LEAVES") || mat.name().contains("FENCE") || mat.name().contains("SAPLING")) {
+            if (isSeeThrough(mat) || !mat.isSolid() || mat.name().contains("GLASS") || mat.name().contains("LEAVES") || mat.name().contains("FENCE") || mat.name().contains("SAPLING")) {
                 TRANSPARENT_BLOCKS.add(mat);
             }
         }
         addAllMaterials(TRANSPARENT_BLOCKS, "COBWEB", "IRON_BARS", "FIRE", "AIR", "BARRIER", "WATER", "LAVA");
+    }
+
+    /**
+     * Paper still exposes the historical transparent-material list used by Sentinel line-of-sight checks.
+     * Slabs, stairs, and chests stay opaque for targeting.
+     */
+    @SuppressWarnings("removal")
+    private static boolean isSeeThrough(Material mat) {
+        return mat.isTransparent();
     }
 
     public static void init() {
