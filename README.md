@@ -1,4 +1,4 @@
-Sentinel NPCs: Combat NPCs for Spigot!
+Sentinel NPCs: Combat NPCs for Paper
 --------------------------------------
 
 ### Table Of Contents
@@ -22,13 +22,13 @@ Sentinel NPCs: Combat NPCs for Spigot!
 
 ![AnimatedSentinel](https://i.imgur.com/VDwTzrs.gif)
 
-**Version 2.9.4**: Compatible with Spigot 1.19+ through 26.1 (Primarily targeted at 26.1 - see 'Common Issues' section below if on older supported versions).
-Contains unvalidated backsupport for older Minecraft versions.
+**Version 2.10.0-SNAPSHOT**: Paper 26.3 only. This fork is maintained by Rick Dawson.
+
+Original Sentinel was created by mcmonkey. The original project is at https://github.com/mcmonkeyprojects/Sentinel.
 
 ### Downloads
 
-- **Download (Developmental builds)**: https://ci.citizensnpcs.co/job/Sentinel/
-- **Download (Spigot releases)**: https://www.spigotmc.org/resources/sentinel.22017/
+Build from source with `./gradlew build`. The plugin jar is written to `build/libs/`.
 
 ### Donations
 
@@ -38,6 +38,8 @@ Contains unvalidated backsupport for older Minecraft versions.
 ### Info
 
 Created by mcmonkey4eva on behalf of the Citizens and Denizen teams.
+
+This repository is a Paper-only fork maintained by Rick Dawson.
 
 **Join us on Discord!**: https://discord.gg/Q6pZGSR in the `#sentinel` channel.
 
@@ -78,7 +80,7 @@ Created by mcmonkey4eva on behalf of the Citizens and Denizen teams.
     - If you're using WorldGuard for anti-PvP... update! WG 7.0.0 has patches to fix this issue! If you're using a different plugin or can't update, consider enabling the `workaround damage` (for melee damage issues) and/or `enforce damage` (for ranged damage issues) options in the config. You might also consider simply not putting combat NPCs in no-PvP regions (enable PvP in the region, or move them to dedicated combat areas).
 - **"My NPC's aren't taking/giving damage but it's not a no-PvP zone!"**
     - You likely have *some plugin* or world setting screwing with PvP or damage in general, even if you don't realize it. Find out which plugin and fix it through [Plugin Conflict Testing & Fixing](https://wiki.citizensnpcs.co/Plugin_Conflict). If you can't fix it, consider enabling the `workaround damage` (for melee damage issues) and/or `enforce damage` (for ranged damage issues) options in the config.
-- Also: Note that back-support for older versions is sometimes limited. Compatibility is tested mainly on the most recent one or two versions. 1.8.8 servers are supported as the oldest option, but not fully functional. See notes here: https://wiki.citizensnpcs.co/Minecraft_1.8
+- This fork supports Paper 26.3.
 
 ### Example NPC Setups
 
@@ -168,7 +170,7 @@ Sentinel is integrated into by external plugins as well, including:
     - Use `quest_in:QUEST_ID` to target players with the given quest started.
     - Use `quest_finished:QUEST_ID` to target players who have already finished the given quest.
 - [QualityArmory](https://www.spigotmc.org/resources/quality-armory.47561/), to allow NPCs to fire QA weapons (just put the weapon in their hand).
-- If you develop a publicly available Spigot plugin that has a Sentinel integration, please [let me known on Discord](https://discord.gg/Q6pZGSR) so I can add it here!
+- If you develop a publicly available Paper plugin that has a Sentinel integration, please [let me know on Discord](https://discord.gg/Q6pZGSR) so it can be added here.
 
 ### Commands
 
@@ -346,7 +348,7 @@ If you're building a separate plugin you would like to integrate into Sentinel, 
         <dependency>
             <groupId>org.mcmonkey</groupId>
             <artifactId>sentinel</artifactId>
-            <version>2.9.4-SNAPSHOT</version>
+            <version>2.10.0-SNAPSHOT</version>
             <type>jar</type>
             <scope>provided</scope>
             <exclusions>
@@ -378,13 +380,22 @@ If you're building a separate plugin you would like to integrate into Sentinel, 
 ### Need help using Sentinel? Try one of these places:
 
 - **Discord** (Modern): https://discord.gg/Q6pZGSR in the `#sentinel` channel.
-- **Spigot Info Page** (Modern): https://www.spigotmc.org/resources/sentinel.22017/
 - The GitHub issues page
+
+### Building
+
+Requires Java 25.
+
+```
+./gradlew build
+```
+
+The plugin jar is `build/libs/Sentinel-2.10.0-SNAPSHOT.jar`.
 
 ### Dependencies
 
-- **Spigot (Plugin-ready server mod)**: https://www.spigotmc.org/ or **Paper (high performance fork of Spigot)**: https://papermc.io/
-- **Citizens2 (NPC engine)**: [GitHub](https://github.com/CitizensDev/Citizens2/) / [Spigot Resource](https://www.spigotmc.org/resources/citizens.13811/) / [Dev Builds](https://ci.citizensnpcs.co/job/Citizens2/)
+- **Paper**: https://papermc.io/
+- **Citizens2 (NPC engine)**: [GitHub](https://github.com/CitizensDev/Citizens2/) / [Dev Builds](https://ci.citizensnpcs.co/job/Citizens2/)
 
 #### Also check out:
 
@@ -393,6 +404,8 @@ If you're building a separate plugin you would like to integrate into Sentinel, 
 ### Licensing pre-note:
 
 This is an open source project, provided entirely freely, for everyone to use and contribute to.
+
+Original Sentinel is by mcmonkey. This fork is maintained by Rick Dawson.
 
 If you make any changes that could benefit the community as a whole, please contribute upstream.
 

@@ -11,11 +11,10 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.FireworkMeta;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.inventory.meta.PotionMeta;
-import org.bukkit.potion.PotionData;
 import org.bukkit.potion.PotionEffect;
+import org.bukkit.potion.PotionType;
 import org.bukkit.util.Vector;
 import org.mcmonkey.sentinel.targeting.SentinelTarget;
-import org.mcmonkey.sentinel.utilities.SentinelAPIBreakageFix;
 import org.mcmonkey.sentinel.utilities.SentinelVersionCompat;
 
 import java.util.HashMap;
@@ -28,26 +27,9 @@ public class SentinelWeaponHelper extends SentinelHelperObject {
     public static final EntityType LINGERING_POTION, TIPPED_ARROW, SPLASH_POTION;
 
     static {
-        if (SentinelVersionCompat.v1_21) {
-            LINGERING_POTION = EntityType.LINGERING_POTION;
-            SPLASH_POTION = EntityType.SPLASH_POTION;
-            TIPPED_ARROW = EntityType.ARROW;
-        }
-        else if (SentinelVersionCompat.v1_14) {
-            LINGERING_POTION = EntityType.valueOf("SPLASH_POTION");
-            SPLASH_POTION = EntityType.valueOf("SPLASH_POTION");
-            TIPPED_ARROW = EntityType.ARROW;
-        }
-        else if (SentinelVersionCompat.v1_9) {
-            LINGERING_POTION = EntityType.valueOf("LINGERING_POTION");
-            SPLASH_POTION = EntityType.valueOf("SPLASH_POTION");
-            TIPPED_ARROW = EntityType.valueOf("TIPPED_ARROW");
-        }
-        else {
-            LINGERING_POTION = null;
-            SPLASH_POTION = null;
-            TIPPED_ARROW = null;
-        }
+        LINGERING_POTION = EntityType.LINGERING_POTION;
+        SPLASH_POTION = EntityType.SPLASH_POTION;
+        TIPPED_ARROW = EntityType.ARROW;
     }
 
     /**
@@ -106,7 +88,7 @@ public class SentinelWeaponHelper extends SentinelHelperObject {
                 if (type.getType() == Material.FIREWORK_ROCKET) {
                     FireworkMeta meta = (FireworkMeta) type.getItemMeta();
                     meta.setPower(3);
-                    arrow = launchStart.getWorld().spawn(launchStart, SentinelAPIBreakageFix.ENTITY_TYPE_FIREWORK.getEntityClass(), (e) -> {
+                    arrow = launchStart.getWorld().spawn(launchStart, EntityType.FIREWORK_ROCKET.getEntityClass(), (e) -> {
                         ((Firework) e).setShotAtAngle(true);
                         ((Firework) e).setFireworkMeta(meta);
                         e.setVelocity(velocity);
@@ -120,15 +102,16 @@ public class SentinelWeaponHelper extends SentinelHelperObject {
                     ((Projectile) arrow).setShooter(getLivingEntity());
                     ((AbstractArrow) arrow).setPickupStatus(AbstractArrow.PickupStatus.DISALLOWED);
                     if (type.getItemMeta() instanceof PotionMeta) {
-                        PotionData data = ((PotionMeta) type.getItemMeta()).getBasePotionData();
-                        if (data.getType() == null || data.getType() == SentinelAPIBreakageFix.POTION_TYPE_UNCRAFTABLE) {
+                        PotionMeta potionMeta = (PotionMeta) type.getItemMeta();
+                        PotionType potionType = potionMeta.getBasePotionType();
+                        if (potionType == null) {
                             if (SentinelPlugin.debugMe) {
-                                sentinel.debug("Potion data '" + data + "' for '" + type + "' is invalid.");
+                                sentinel.debug("Potion type for '" + type + "' is invalid.");
                             }
                         }
                         else {
-                            ((Arrow) arrow).setBasePotionData(data);
-                            for (PotionEffect effect : ((PotionMeta) type.getItemMeta()).getCustomEffects()) {
+                            ((Arrow) arrow).setBasePotionType(potionType);
+                            for (PotionEffect effect : potionMeta.getCustomEffects()) {
                                 ((Arrow) arrow).addCustomEffect(effect, true);
                             }
                         }
@@ -148,7 +131,7 @@ public class SentinelWeaponHelper extends SentinelHelperObject {
             ((Projectile) arrow).setShooter(getLivingEntity());
             arrow.setVelocity(velocity);
         }
-        if (sentinel.itemHelper.getHeldItem().containsEnchantment(SentinelAPIBreakageFix.ENCHANTMENT_ARROW_FIRE)) {
+        if (sentinel.itemHelper.getHeldItem().containsEnchantment(Enchantment.FLAME)) {
             arrow.setFireTicks(10000);
         }
         if (SentinelPlugin.instance.arrowCleanupTime > 0) {
@@ -293,7 +276,7 @@ public class SentinelWeaponHelper extends SentinelHelperObject {
         sentinel.stats_evokerFangsSpawned++;
         sentinel.faceLocation(target);
         if (SentinelVersionCompat.v1_13) {
-            getLivingEntity().getWorld().spawnParticle((Particle) SentinelAPIBreakageFix.PARTICLE_SPELL, getLivingEntity().getEyeLocation().add(0, 1, 0), 10, 1, 1, 1);
+            getLivingEntity().getWorld().spawnParticle(Particle.EFFECT, getLivingEntity().getEyeLocation().add(0, 1, 0), 10, 1, 1, 1, new Particle.Spell(org.bukkit.Color.WHITE, 1.0f));
         }
         Vector forward = getLivingEntity().getEyeLocation().getDirection().setY(0).normalize();
         Location start = getLivingEntity().getLocation().clone().add(forward.clone().multiply(Math.max(3, sentinel.firingMinimumRange())));
@@ -397,7 +380,7 @@ public class SentinelWeaponHelper extends SentinelHelperObject {
             return;
         }
         if (SentinelVersionCompat.v1_12) {
-            float resist = (float) entity.getAttribute((Attribute) SentinelAPIBreakageFix.ATTRIBUTE_GENERIC_KNOCKBACK_RESISTANCE).getValue();
+            float resist = (float) entity.getAttribute(Attribute.KNOCKBACK_RESISTANCE).getValue();
             if (resist > 0.0 && resist <= 1.0) {
                 force *= (1.0 - resist);
             }
