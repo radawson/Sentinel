@@ -42,6 +42,9 @@ Thumbs.db
 #################
 MANIFEST.MF
 dependency-reduced-pom.xml
+.gradle
+build
+!gradle/wrapper/gradle-wrapper.jar
 
 # Project files #
 #################

@@ -19,7 +19,6 @@ import net.citizensnpcs.trait.waypoint.WanderWaypointProvider;
 import net.citizensnpcs.trait.waypoint.Waypoint;
 import net.citizensnpcs.trait.waypoint.WaypointProvider;
 import net.citizensnpcs.trait.waypoint.Waypoints;
-import net.citizensnpcs.util.NMS;
 import net.citizensnpcs.util.PlayerAnimation;
 import org.bukkit.*;
 import org.bukkit.configuration.file.FileConfiguration;
@@ -44,7 +43,6 @@ import org.mcmonkey.sentinel.targeting.SentinelTarget;
 import org.mcmonkey.sentinel.targeting.SentinelTargetLabel;
 import org.mcmonkey.sentinel.targeting.SentinelTargetList;
 import org.mcmonkey.sentinel.targeting.SentinelTargetingHelper;
-import org.mcmonkey.sentinel.utilities.SentinelAPIBreakageFix;
 import org.mcmonkey.sentinel.utilities.SentinelNMSHelper;
 import org.mcmonkey.sentinel.utilities.SentinelVersionCompat;
 
@@ -1276,15 +1274,15 @@ public class SentinelTrait extends Trait {
         }
         // TODO: Less arbitrary values, more game-like calculations.
         double multiplier = 1;
-        multiplier += weapon.getItemMeta() == null || !weapon.getItemMeta().hasEnchant(SentinelAPIBreakageFix.ENCHANTMENT_DAMAGE_ALL)
-                ? 0 : weapon.getItemMeta().getEnchantLevel(SentinelAPIBreakageFix.ENCHANTMENT_DAMAGE_ALL) * 0.2;
+        multiplier += weapon.getItemMeta() == null || !weapon.getItemMeta().hasEnchant(Enchantment.SHARPNESS)
+                ? 0 : weapon.getItemMeta().getEnchantLevel(Enchantment.SHARPNESS) * 0.2;
         Material weaponType = weapon.getType();
         if (SentinelVersionCompat.BOW_MATERIALS.contains(weaponType)) {
             if (!forRangedAttacks) {
                 return 1;
             }
-            return 6 * (1 + (weapon.getItemMeta() == null || !weapon.getItemMeta().hasEnchant(SentinelAPIBreakageFix.ENCHANTMENT_ARROW_DAMAGE)
-                    ? 0 : weapon.getItemMeta().getEnchantLevel(SentinelAPIBreakageFix.ENCHANTMENT_ARROW_DAMAGE) * 0.3));
+            return 6 * (1 + (weapon.getItemMeta() == null || !weapon.getItemMeta().hasEnchant(Enchantment.POWER)
+                    ? 0 : weapon.getItemMeta().getEnchantLevel(Enchantment.POWER) * 0.3));
         }
         Double damageMult = SentinelVersionCompat.WEAPON_DAMAGE_MULTIPLIERS.get(weaponType);
         if (damageMult == null) {
@@ -1375,8 +1373,8 @@ public class SentinelTrait extends Trait {
         if (SentinelPlugin.debugMe && !visionMarked) {
             debug("Target! I see you, " + (chasing == null ? "(Unknown)" : chasing.getName()));
         }
-        if (SentinelVersionCompat.v1_11 && getLivingEntity().getType() == EntityType.SHULKER) {
-            NMS.setPeekShulker(getLivingEntity(), 100);
+        if (getLivingEntity() instanceof Shulker) {
+            SentinelNMSHelper.setShulkerPeek((Shulker) getLivingEntity(), 100);
         }
         else if (getLivingEntity().getType() == EntityType.ENDERMAN) {
             SentinelNMSHelper.setEndermanAngry((Enderman) getLivingEntity(), true);
@@ -1393,8 +1391,8 @@ public class SentinelTrait extends Trait {
         if (SentinelPlugin.debugMe && visionMarked) {
             debug("Goodbye, visible target " + (chasing == null ? "(Unknown)" : chasing.getName()));
         }
-        if (SentinelVersionCompat.v1_11 && getLivingEntity().getType() == EntityType.SHULKER) {
-            NMS.setPeekShulker(getLivingEntity(), 0);
+        if (getLivingEntity() instanceof Shulker) {
+            SentinelNMSHelper.setShulkerPeek((Shulker) getLivingEntity(), 0);
         }
         else if (getLivingEntity().getType() == EntityType.ENDERMAN) {
             SentinelNMSHelper.setEndermanAngry((Enderman) getLivingEntity(), false);

@@ -19,7 +19,6 @@ import org.mcmonkey.sentinel.targeting.SentinelTarget;
 import org.mcmonkey.sentinel.utilities.*;
 
 import java.io.*;
-import java.lang.reflect.Field;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
@@ -256,16 +255,6 @@ public class SentinelPlugin extends JavaPlugin {
     }
 
     private double findMaxHealth() {
-        try {
-            Class<?> clazz = Class.forName("org.spigotmc.SpigotConfig");
-            Field maxHealthField = clazz.getField("maxHealth");
-            maxHealthField.setAccessible(true);
-            return maxHealthField.getDouble(null);
-        }
-        catch (Throwable ex) {
-            getLogger().warning("Cannot find SpigotConfig to read the server's max health value.");
-            ex.printStackTrace();
-        }
         return getConfig().getDouble("random.max health", 2000);
     }
 
@@ -285,10 +274,11 @@ public class SentinelPlugin extends JavaPlugin {
         deathMessages = getConfig().getBoolean("random.death messages", true);
         enhanceLosTraces = getConfig().getBoolean("random.enhance los traces", true);
         try {
-            spectralSound = Sound.valueOf(getConfig().getString("random.spectral sound", "ENTITY_VILLAGER_YES"));
+            spectralSound = resolveSound(getConfig().getString("random.spectral sound", "ENTITY_VILLAGER_YES"));
         }
         catch (Throwable e) {
             getLogger().warning("Sentinel Configuration value 'random.spectral sound' is set to an invalid sound name. This is usually an ignorable issue.");
+            spectralSound = Sound.ENTITY_VILLAGER_YES;
         }
         ignoreInvisible = getConfig().getBoolean("random.ignore invisible targets");
         guardDistanceMinimum = getConfig().getInt("random.guard follow distance.minimum", 7);
@@ -498,6 +488,23 @@ public class SentinelPlugin extends JavaPlugin {
      */
     public String getOwner(NPC npc) {
         return getOwner(npc, "Server/Unknown");
+    }
+
+    private Sound resolveSound(String name) {
+        if (name == null || name.isEmpty()) {
+            return Sound.ENTITY_VILLAGER_YES;
+        }
+        String normalized = name.toLowerCase();
+        NamespacedKey key = normalized.contains(":")
+                ? NamespacedKey.fromString(normalized)
+                : NamespacedKey.minecraft(normalized.contains(".") ? normalized : normalized.replace('_', '.'));
+        if (key != null) {
+            Sound sound = Registry.SOUNDS.get(key);
+            if (sound != null) {
+                return sound;
+            }
+        }
+        return Sound.ENTITY_VILLAGER_YES;
     }
 
     /**

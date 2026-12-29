@@ -70,7 +70,7 @@ random:
     # Whether to use 'workaround' mode of melee damage.
     # If enabled, this can cause unwanted side effects, like mobs not aggroing or some armor effects not applying.
     workaround damage: false
-    # If set 'true', native (Spigot or NMS) driven attack handlers will be used for melee attacks from some NPC entity types when that NPC's damage value is -1.
+    # If set 'true', native Paper/Citizens attack handlers will be used for melee attacks from some NPC entity types when that NPC's damage value is -1.
     # If the damage value is manually specified, or the NPC is not a supported type, or this config key is set to 'false', a direct damage induction will be used instead.
     # If 'workaround damage' is enabled, neither native nor direct damage will be used, and the workaround hack will apply instead.
     do native attacks: true
